@@ -1,3 +1,4 @@
+# Render Configuration for Video Commentary App
 services:
   - type: web
     name: commentary-maker-ai
