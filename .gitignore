@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environment variables
+.env
+
+# Project specific
+uploads/
+output/
+# Keep gitignore but ignore content of assets if they are heavy, 
+# but for now I will assume assets are part of the repo unless they are user generated.
+# If 'assets/' contains large character images provided by user, they should be committed if they are needed for the app to run.
+# However, if 'assets/bgm.mp3' is copyrighted or large, maybe exclude. 
+# For now, I'll keep assets in git as they seem to be character data required for the app.
+
+# VS Code
+.vscode/
+
+# Debug files
+debug_*.mp4
+
+# Video directories
+動画の実況/
+動画の説明/
+
+# MacOS
+.DS_Store

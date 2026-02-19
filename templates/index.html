@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実況メーカー</title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #f0f2f5;
+            --text-color: #333;
+            --accent-green: #9acd32;
+            /* Zundamon Green */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+        }
+
+        /* Settings Section */
+        .settings-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* Preview Box */
+        .preview-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #ddd;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            transition: aspect-ratio 0.3s ease;
+        }
+
+        .preview-avatar {
+            position: absolute;
+            bottom: 0px;
+            height: 50%;
+            width: auto;
+            transition: height 0.1s ease;
+        }
+
+        #preview-c {
+            left: 0;
+            transform-origin: bottom left;
+            z-index: 10;
+        }
+
+        #preview-a {
+            right: 0;
+            transform-origin: bottom right;
+            z-index: 10;
+        }
+
+        /* Sliders */
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .audio-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            text-align: center;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            border: 2px dashed #ccc;
+            display: block;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            border-radius: 12px;
+            background: #fff;
+            color: #777;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .custom-file-upload.selected {
+            border-color: var(--primary-color);
+            background-color: #fff0f0;
+            color: var(--primary-color);
+        }
+
+        #upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+            transition: transform 0.1s;
+        }
+
+        #upload-btn:active {
+            transform: scale(0.98);
+        }
+
+        #upload-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Status Area */
+        #status-area {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Result Area */
+        #result-area {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .download-btn {
+            background-color: #4caf50;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            display: inline-block;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>👶 Baby VLOG 実況メーカー</h1>
+
+        <div class="settings-section">
+            <!-- Aspect Ratio -->
+            <div class="setting-group">
+                <label class="setting-label">画面比率 (Aspect Ratio)</label>
+                <select id="aspect-ratio-select" name="aspect_ratio"
+                    style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="16:9" selected>横向き (16:9 Landscape)</option>
+                    <option value="9:16">縦向き (9:16 Portrait)</option>
+                </select>
+            </div>
+
+            <!-- Character Selection -->
+            <div class="setting-group">
+                <label class="setting-label">出演者選択</label>
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: #666; display: block; margin-bottom: 5px;">実況 (左側配置 -
+                            Left)</label>
+                        <select id="commentator-select" name="commentator"
+                            style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                            <option value="zundamon" selected>ずんだもん</option>
+                            <option value="metan">四国めたん</option>
+                            <option value="amehare">雨晴はう</option>
+                            <option value="tsumugi">春日部つむぎ</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: #666; display: block; margin-bottom: 5px;">解説 (右側配置 -
+                            Right)</label>
+                        <select id="analyst-select" name="analyst"
+                            style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                            <option value="zundamon">ずんだもん</option>
+                            <option value="metan" selected>四国めたん</option>
+                            <option value="amehare">雨晴はう</option>
+                            <option value="tsumugi">春日部つむぎ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Size Slider -->
+            <div class="setting-group">
+                <label class="setting-label">立ち絵サイズ調整 (<span id="size-val">1.0</span>倍)</label>
+                <div class="preview-container">
+                    <!-- Commentator (Left) -->
+                    <img id="preview-c" src="/assets/zundamon/01_Standard_Open_right.png" class="preview-avatar"
+                        style="z-index: 1;">
+                    <!-- Analyst (Right) -->
+                    <img id="preview-a" src="/assets/shikokumetan/01_Elegant_Open_left.png" class="preview-avatar"
+                        style="z-index: 2;">
+                </div>
+                <input type="range" id="size-slider" min="0.5" max="2.0" step="0.1" value="1.0">
+            </div>
+
+            <!-- Audio Slider -->
+            <div class="setting-group">
+                <label class="setting-label">音声バランス調整</label>
+                <input type="range" id="audio-slider" min="0.0" max="1.0" step="0.1" value="0.3">
+                <div class="audio-labels">
+                    <span>🔇 動画音OFF</span>
+                    <span>バランス (0.3)</span>
+                    <span>🔊 動画音MAX</span>
+                </div>
+            </div>
+
+            <!-- Interval Slider -->
+            <div class="setting-group">
+                <label class="setting-label">セリフの間隔 (<span id="interval-val">0.1</span>秒)</label>
+                <input type="range" id="interval-slider" min="0.0" max="2.0" step="0.1" value="0.1">
+                <div class="audio-labels">
+                    <span>詰め詰め (0s)</span>
+                    <span>標準 (1.0s)</span>
+                    <span>ゆったり (2.0s)</span>
+                </div>
+            </div>
+
+            <!-- Video Description Input -->
+            <div class="setting-group">
+                <label class="setting-label">動画の説明（任意）</label>
+                <textarea id="video-description" rows="3" placeholder="（例）延長戦ラスト30秒。逆転勝利を狙って全員で攻め込んでいます。"
+                    style="width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 10px; font-family: inherit; box-sizing: border-box; resize: vertical;"></textarea>
+                <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">※ここに入力すると、実況の内容に反映されます。</p>
+            </div>
+        </div>
+
+        <div class="upload-section" id="upload-section">
+            <label for="file-upload" class="custom-file-upload" id="file-label">
+                📁 ここをタップして動画を選択
+            </label>
+            <input id="file-upload" type="file" accept="video/*" />
+
+            <div style="display: flex; gap: 10px;">
+                <button id="preview-btn" disabled
+                    style="background-color: #6c757d; flex: 1; padding: 16px; border: none; border-radius: 30px; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">プレビュー作成
+                    (5秒)</button>
+                <button id="upload-btn" disabled
+                    style="background-color: var(--primary-color); flex: 2; padding: 16px; border: none; border-radius: 30px; color: white; font-weight: bold; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);">動画を作成！</button>
+            </div>
+        </div>
+
+        <div id="status-area">
+            <div class="spinner"></div>
+            <div id="status-text">準備中...</div>
+            <p style="font-size: 0.9rem; color: #666;" id="status-sub">※1〜2分かかります。そのままお待ちください。</p>
+        </div>
+
+        <div id="result-area">
+            <h2 id="result-title">🎉 完成しました！</h2>
+            <video id="result-video" controls
+                style="width: 100%; max-width: 100%; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);"></video>
+            <br>
+            <a id="download-link" href="#" class="download-btn">動画をダウンロード</a>
+            <br><br>
+            <button onclick="location.reload()"
+                style="background:none; border:none; color:#666; text-decoration:underline; font-size:1rem;">もう一度作る</button>
+        </div>
+    </div>
+
+    <script>
+        // --- UI Logic ---
+        const sizeSlider = document.getElementById('size-slider');
+        const sizeVal = document.getElementById('size-val');
+
+        const audioSlider = document.getElementById('audio-slider');
+        const audioLabels = document.querySelector('.audio-labels span:nth-child(2)');
+
+        const intervalSlider = document.getElementById('interval-slider');
+        const intervalVal = document.getElementById('interval-val');
+
+        const commentatorSelect = document.getElementById('commentator-select');
+        const analystSelect = document.getElementById('analyst-select');
+        const previewC = document.getElementById('preview-c');
+        const previewA = document.getElementById('preview-a');
+
+        const aspectRatioSelect = document.getElementById('aspect-ratio-select');
+        const previewContainer = document.querySelector('.preview-container');
+
+        // Asset Config for Preview
+        const charConfig = {
+            "zundamon": { dir: "zundamon", file: "01_Standard_Open" },
+            "metan": { dir: "shikokumetan", file: "01_Elegant_Open" },
+            "amehare": { dir: "Amehare", file: "01_Pure_Open0000" },
+            "tsumugi": { dir: "Tsumugi", file: "01_Smile_Open0000" }
+        };
+
+        function updatePreview() {
+            // 1. Aspect Ratio
+            if (aspectRatioSelect && previewContainer) {
+                const ratio = aspectRatioSelect.value;
+                if (ratio === "16:9") {
+                    previewContainer.style.aspectRatio = "16 / 9";
+                } else {
+                    previewContainer.style.aspectRatio = "9 / 16";
+                }
+            }
+
+            // 2. Images
+            // Left Slot (Commentator) -> Needs Right Facing
+            const cKey = commentatorSelect.value;
+            if (charConfig[cKey]) {
+                const d = charConfig[cKey];
+                previewC.src = `/assets/${d.dir}/${d.file}_right.png`; // Use standardized assets
+            }
+
+            // Right Slot (Analyst) -> Needs Left Facing
+            const aKey = analystSelect.value;
+            if (charConfig[aKey]) {
+                const d = charConfig[aKey];
+                previewA.src = `/assets/${d.dir}/${d.file}_left.png`; // Use standardized assets
+            }
+        }
+
+        if (aspectRatioSelect) aspectRatioSelect.addEventListener('change', updatePreview);
+        commentatorSelect.addEventListener('change', updatePreview);
+        analystSelect.addEventListener('change', updatePreview);
+
+        // Initial update
+        updatePreview();
+        updateAvatarSize(sizeSlider.value);
+
+        sizeSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            sizeVal.textContent = parseFloat(val).toFixed(1);
+            updateAvatarSize(val);
+        });
+
+        intervalSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            intervalVal.textContent = parseFloat(val).toFixed(1);
+        });
+
+        function updateAvatarSize(scale) {
+            const basePercent = 50;
+            const newHeight = basePercent * scale;
+            if (previewC) previewC.style.height = `${newHeight}%`;
+            if (previewA) previewA.style.height = `${newHeight}%`;
+        }
+
+        audioSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            audioLabels.textContent = `バランス (${val})`;
+        });
+
+        // --- File Upload Logic ---
+        const fileInput = document.getElementById('file-upload');
+        const uploadBtn = document.getElementById('upload-btn');
+        const previewBtn = document.getElementById('preview-btn');
+        const label = document.getElementById('file-label');
+        const uploadSection = document.getElementById('upload-section');
+        const statusArea = document.getElementById('status-area');
+        const resultArea = document.getElementById('result-area');
+        const statusText = document.getElementById('status-text');
+        const statusSub = document.getElementById('status-sub');
+        const downloadLink = document.getElementById('download-link');
+        const resultTitle = document.getElementById('result-title');
+        const resultVideo = document.getElementById('result-video');
+
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+                label.innerHTML = "✅ " + this.files[0].name;
+                label.classList.add('selected');
+                uploadBtn.disabled = false;
+                previewBtn.disabled = false;
+                uploadBtn.textContent = "動画を作成！";
+            }
+        });
+
+        // Shared Upload Handler
+        async function handleUpload(isPreview) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            // UI Transition
+            uploadSection.style.display = 'none';
+            document.querySelector('.settings-section').style.display = 'none'; // Hide settings too
+            statusArea.style.display = 'block';
+
+            if (isPreview) {
+                statusText.textContent = "プレビュー作成中...";
+                statusSub.textContent = "※短い動画を作成します（15〜30秒程度）";
+            } else {
+                statusText.textContent = "アップロード中...";
+                statusSub.textContent = "※1〜2分かかります。そのままお待ちください。";
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('zundamon_size', sizeSlider.value);
+            formData.append('audio_balance', audioSlider.value);
+            formData.append('commentary_interval', intervalSlider.value);
+            formData.append('commentator', commentatorSelect.value);
+            formData.append('analyst', analystSelect.value);
+            formData.append('is_preview', isPreview); // Send flag
+
+            const aspectRatioSelect = document.getElementById('aspect-ratio-select');
+            if (aspectRatioSelect) {
+                formData.append('aspect_ratio', aspectRatioSelect.value);
+            }
+
+            const descriptionInput = document.getElementById('video-description');
+            if (descriptionInput) {
+                formData.append('video_description', descriptionInput.value);
+            }
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert("エラー: " + data.error);
+                    location.reload();
+                    return;
+                }
+
+                pollStatus(data.task_id, isPreview);
+
+            } catch (e) {
+                alert("通信エラーが発生しました: " + e);
+                location.reload();
+            }
+        }
+
+        uploadBtn.addEventListener('click', () => handleUpload(false));
+        previewBtn.addEventListener('click', () => handleUpload(true));
+
+        async function pollStatus(taskId, isPreview) {
+            try {
+                const response = await fetch(`/status/${taskId}`);
+                const data = await response.json();
+
+                if (data.status === 'Done') {
+                    statusArea.style.display = 'none';
+                    resultArea.style.display = 'block';
+
+                    const videoUrl = `/video/${data.result}`;
+                    resultVideo.src = videoUrl;
+                    resultVideo.load();
+
+                    downloadLink.href = `/download/${data.result}`;
+
+                    if (isPreview) {
+                        resultTitle.textContent = "🔍 プレビュー完成！";
+                        downloadLink.textContent = "プレビュー動画を保存";
+                    } else {
+                        resultTitle.textContent = "🎉 完成しました！";
+                        downloadLink.textContent = "動画をダウンロード";
+                    }
+
+                } else if (data.status && (data.status.startsWith('Error') || data.status === 'Failed')) {
+                    alert("処理に失敗しました: " + data.status);
+                    location.reload();
+                } else {
+                    statusText.textContent = data.status || "処理中...";
+                    setTimeout(() => pollStatus(taskId, isPreview), 2000);
+                }
+
+            } catch (e) {
+                console.error("Polling error", e);
+                setTimeout(() => pollStatus(taskId, isPreview), 3000);
+            }
+        }
+    </script>
+
+</body>
+
+</html>

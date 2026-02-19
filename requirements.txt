@@ -1,0 +1,6 @@
+google-generativeai
+flask
+python-dotenv
+moviepy
+requests
+python-dotenv
