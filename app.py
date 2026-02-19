@@ -104,4 +104,5 @@ def serve_video(filename):
 
 if __name__ == '__main__':
     # Host 0.0.0.0 allows access from other devices on the network
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host='0.0.0.0', port=port, debug=True)

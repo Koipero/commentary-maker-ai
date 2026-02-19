@@ -46,14 +46,20 @@
     ```
     ブラウザで `http://localhost:5001` にアクセスしてください。
 
-## Vercel等のサーバーレス環境での制限について
+## Renderへのデプロイ (推奨)
 
-このアプリケーションは、以下の理由によりVercelなどの一般的なサーバーレス環境（FaaS）の**無料プランでは正常に動作しません**。
+このボタンをクリックすると、Renderに簡単にデプロイできます。
 
-1.  **処理時間**: 動画の分析とエンコードには時間がかかります（数分以上）。サーバーレス関数のタイムアウト（通常10秒〜60秒）を超過します。
-2.  **外部依存**: VOICEVOXアプリ（またはEngine）が別途必要です。
-3.  **システムリソース**: FFmpegによる動画処理はCPU/メモリを大量に消費します。
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Koipero/commentary-maker-ai)
 
-**推奨環境**:
-*   ローカルPC (Mac/Windows/Linux)
-*   GPUインスタンスを持つクラウドサーバー (AWS EC2, Google Compute Engine, Render Background Workersなど)
+### 設定手順
+1.  上のボタンをクリックし、Renderのアカウントでログインします。
+2.  **Environment Variables** (環境変数) の設定画面で、以下を入力します。
+    *   `GEMINI_API_KEY`: Google GeminiのAPIキー
+    *   `VOICEVOX_URL`: VOICEVOXエンジンのURL
+        *   ※ローカルPCのVOICEVOXを使う場合は、ngrok等で発行したURL (`https://xxxx.ngrok.io`) を入力してください。
+        *   ※Render内でVOICEVOXを動かす場合は別途設定が必要です（無料プランではメモリ不足の可能性あり）。
+
+### 制限事項
+*   Renderの無料プランでは、15分間アクセスがないとサーバーがスリープします（起動に時間がかかります）。
+*   動画生成はCPUを多く使うため、処理に時間がかかる場合があります。

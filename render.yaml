@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: commentary-maker-ai
+    env: docker
+    region: singapore # Closest to Japan usually, or use oregon
+    plan: free
+    branch: master
+    numInstances: 1
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VOICEVOX_URL
+        sync: false
+    disk:
+      name: data
+      mountPath: /app/uploads
+      sizeGB: 1
